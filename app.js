@@ -2792,7 +2792,28 @@
   setTimeout(retryPending, 1500);
   $('#notifBtn').addEventListener('click', function () { location.hash = '#notifications'; });
   $('#refreshBtn').addEventListener('click', refreshAll);
+  // v0.0.24 : économie d'énergie. Les animations sans fin ne jouent que 2 fois
+  // (sauf le point « En direct », le texte défilant et les indicateurs de chargement),
+  // et tout se met en pause quand l'application n'est pas à l'écran.
+  var CALM_KEEP = /^(liveDot|nowPulse|ticker|spin360|shimmer|vpulse)$/;
+  function calmAnims() {
+    if (!document.getAnimations || document.hidden) return;
+    try {
+      document.getAnimations().forEach(function (a) {
+        var ef = a.effect; if (!ef || !ef.getTiming || !ef.updateTiming) return;
+        if (ef.getTiming().iterations !== Infinity) return;
+        if (a.animationName && CALM_KEEP.test(a.animationName)) return;
+        var d = ef.getTiming().duration; ef.updateTiming({ iterations: (typeof d === 'number' && d > 5000) ? 1 : 2 });
+      });
+    } catch (e) {}
+  }
+  setInterval(calmAnims, 3000);
+  window.addEventListener('hashchange', function () { setTimeout(calmAnims, 400); });
+  document.addEventListener('visibilitychange', function () {
+    document.documentElement.classList.toggle('paused', document.hidden);
+  });
   route();
+  setTimeout(calmAnims, 400);
   if (!load('introSeen', false)) showIntro();
   else if (lockOn()) showLock();
   setTimeout(fetchRemote, 600);
