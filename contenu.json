@@ -9,7 +9,7 @@
       "to": "2027-02-28",
       "t": "Mise à jour : Mon ECC 0.0.23 ⬆️",
       "d": "Texte biblique et cantiques 2027 (Porto-Novo et Imeko) et nouveaux ordres du culte. Touche ici pour mettre à jour.",
-      "go": "https://deokoko374-cpu.github.io/mon-ecc/maj.html"
+      "go": "https://monecc.github.io/maj.html"
     },
     {
       "id": "bienvenue-v10",
@@ -37,7 +37,7 @@
   },
   "miseAJour": {
     "version": "0.0.23",
-    "apk": "https://deokoko374-cpu.github.io/mon-ecc/Mon-ECC-v0.0.23.apk",
+    "apk": "https://monecc.github.io/Mon-ECC-v0.0.23.apk",
     "notes": "Texte biblique et cantiques 2027 (Porto-Novo et Imeko) et nouveaux ordres du culte, chacun dans sa propre icône."
   }
 }

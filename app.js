@@ -1661,7 +1661,7 @@
 
   // ================= v0.0.10 : CONTENU EN LIGNE, NOTIFICATIONS, RÉCENTS, VOIX, VERROU, SAUVEGARDE, BOUTIQUE =================
   var ADMIN_BUILD = false; // true seulement dans « Mon ECC Admin »
-  var REMOTE_BASE = 'https://deokoko374-cpu.github.io/mon-ecc/';
+  var REMOTE_BASE = 'https://monecc.github.io/';
   var REMOTE = load('remote', null);
   function remoteUrl(p) { return !p ? '' : (/^https?:/.test(p) ? p : REMOTE_BASE + p.replace(/^\//, '')); }
   function fetchRemote() {
