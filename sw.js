@@ -1,0 +1,63 @@
+// Mon ECC — fonctionnement hors connexion (version web)
+const CACHE = 'mon-ecc-v0.0.23b';
+const CORE = [
+  "./",
+  "app.js",
+  "bible/index.js",
+  "config.js",
+  "data.js",
+  "ecc.js",
+  "t2data.js",
+  "bibles.js",
+  "i18n.js",
+  "grades.js",
+  "paroisses.js",
+  "img/ppf.webp",
+  "img/ppf-visage.webp",
+  "img/succ-bada.webp",
+  "img/succ-bada-p.webp",
+  "img/succ-ajose.webp",
+  "img/succ-ajose-p.webp",
+  "img/succ-agbaossi.webp",
+  "img/succ-agbaossi-p.webp",
+  "img/succ-oshoffa.webp",
+  "img/succ-oshoffa-p.webp",
+  "img/succ-adeogun.webp",
+  "img/succ-adeogun-p.webp",
+  "img/choriste-1.webp",
+  "img/choriste-2.webp",
+  "img/membre-h.webp",
+  "img/membre-f.webp",
+  "fonts/andika-400Regular.woff2",
+  "fonts/andika-400Regular_Italic.woff2",
+  "fonts/andika-700Bold.woff2",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "index.html",
+  "logo.png",
+  "manifest.webmanifest",
+  "pays.js",
+  "style.css"
+];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// livres de la Bible, pages du Tome 2 et polices : mis en cache à la première utilisation
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  // fichiers d'installation et page de mise à jour : toujours depuis Internet, jamais depuis la copie hors connexion
+  if (/\.apk$|\/(maj|telecharger)\.html$/.test(new URL(e.request.url).pathname)) return;
+  // contenu en ligne (affiches, annonces, boutique) : toujours la version la plus récente, sinon la copie gardée
+  if (new URL(e.request.url).pathname.endsWith('/contenu.json')) {
+    e.respondWith(fetch(e.request).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('contenu.json', copy)); } return res; }).catch(() => caches.match('contenu.json')));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return res;
+  })));
+});
