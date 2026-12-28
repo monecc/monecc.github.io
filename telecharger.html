@@ -28,7 +28,21 @@ label small { font-weight: 400; color: #8A85AD; }
 input, select { width: 100%; font: inherit; font-size: 16px; color: #1E1460; background: #F6F5FB; border: 1.5px solid #E4E1F2; border-radius: 12px; padding: 12px; outline: none; }
 input:focus, select:focus { border-color: #4B2FD6; background: #fff; }
 .tel { display: flex; gap: 8px; }
-.tel select { flex: 0 0 42%; }
+.tel .ind { flex: 0 0 auto; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #EDE9FE; color: #4B2FD6; font-weight: 700; }
+.ccb { width: 100%; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 16px; color: #1E1460; background: #F6F5FB; border: 1.5px solid #E4E1F2; border-radius: 12px; padding: 11px 12px; cursor: pointer; text-align: left; }
+.ccb .fl, .slist .fl { font-size: 22px; line-height: 1; }
+.ccb .nm { flex: 1; font-weight: 700; } .ccb .dc, .slist .dc { color: #6B6490; }
+.ccb svg, .sq svg { width: 20px; height: 20px; fill: none; stroke: #6B6490; stroke-width: 2; stroke-linecap: round; }
+.sheet { position: fixed; inset: 0; background: rgba(20,10,60,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+.sbox { width: 100%; max-width: 520px; max-height: 82vh; background: #fff; border-radius: 22px 22px 0 0; padding: 16px 16px 10px; display: flex; flex-direction: column; }
+.shead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .shead b { font-size: 18px; }
+.shead button { border: 0; background: #F1EFF8; width: 34px; height: 34px; border-radius: 50%; font-size: 15px; cursor: pointer; color: #6B6490; }
+.sq { display: flex; align-items: center; gap: 8px; background: #F6F5FB; border: 1.5px solid #E4E1F2; border-radius: 12px; padding: 0 12px; margin: 0 0 8px; }
+.sq input { border: 0; background: transparent; padding: 12px 0; } .sq input:focus { background: transparent; }
+.slist { overflow-y: auto; flex: 1; }
+.slist button { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; background: none; font: inherit; font-size: 16px; color: #1E1460; padding: 12px 6px; border-bottom: 1px solid #F1EFF8; cursor: pointer; text-align: left; }
+.slist button .nm { flex: 1; } .slist button.on { background: #F3F0FF; border-radius: 10px; }
+.slist .sep { font-size: 12.5px; font-weight: 700; color: #8A85AD; text-transform: uppercase; letter-spacing: .06em; padding: 12px 6px 4px; }
 .consent { font-size: 13px; color: #6B6490; line-height: 1.45; margin: 14px 0 0; }
 .err { color: #B91C1C; font-size: 14px; margin-top: 10px; }
 .btn { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 18px; border-radius: 16px; padding: 16px; margin: 18px 0 0; background: #4B2FD6; color: #fff; }
@@ -52,19 +66,12 @@ li { margin: 6px 0; line-height: 1.45; }
 
   <form class="card" id="form" novalidate>
     <h2>Télécharger l'application</h2>
-    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Remplis ces quelques informations, puis le téléchargement s'ouvre.</p>
-    <label for="nom">Nom et prénom</label>
-    <input id="nom" autocomplete="name" placeholder="Ex. : Kossi AMÉGAN" required>
-    <label for="tel">Numéro de téléphone (WhatsApp)</label>
-    <div class="tel">
-      <select id="pays" aria-label="Pays"></select>
-      <input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="90 00 00 00" required>
-    </div>
-    <label for="paroisse">Paroisse</label>
-    <input id="paroisse" placeholder="Ex. : Paroisse de Bè-Kpota" required>
-    <label for="ville">Ville <small>(facultatif)</small></label>
-    <input id="ville" autocomplete="address-level2" placeholder="Ex. : Lomé">
-    <p class="consent">Tes coordonnées servent uniquement à t'informer des mises à jour de Mon ECC et des activités de l'Église. Elles ne sont jamais vendues ni partagées.</p>
+    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Choisis ton pays et écris ton numéro WhatsApp, puis le téléchargement s'ouvre.</p>
+    <label for="ccBtn">Pays</label>
+    <button type="button" class="ccb" id="ccBtn"><span class="fl" id="ccFl"></span><span class="nm" id="ccNm"></span><span class="dc" id="ccDc"></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <label for="tel">Numéro WhatsApp</label>
+    <div class="tel"><span class="ind" id="ind">+228</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="90 00 00 00" required></div>
+    <p class="consent">Ton numéro sert uniquement à t'informer des mises à jour de Mon ECC et des activités de l'Église. Il n'est jamais vendu ni partagé.</p>
     <div class="err" id="err" hidden></div>
     <button class="btn" id="go" type="submit">Continuer vers le téléchargement</button>
   </form>
@@ -74,7 +81,7 @@ li { margin: 6px 0; line-height: 1.45; }
     <div id="android">
       <span class="ver" id="verChip">Android</span>
       <h2 style="margin-top:10px">Mon ECC pour Android</h2>
-      <a class="btn" id="apk" href="Mon-ECC-v0.0.46.apk">Télécharger Mon ECC</a>
+      <a class="btn" id="apk" href="Mon-ECC-v0.0.47.apk">Télécharger Mon ECC</a>
       <ol>
         <li>Attends la fin du téléchargement, puis ouvre le fichier.</li>
         <li>Touche <b>« Installer »</b>.</li>
@@ -95,6 +102,9 @@ li { margin: 6px 0; line-height: 1.45; }
     <a class="btn alt" id="other" href="#">Je suis sur un autre téléphone</a>
   </div>
 
+  <div class="sheet" id="sheet" hidden><div class="sbox"><div class="shead"><b>Choisis ton pays</b><button type="button" id="sClose" aria-label="Fermer">✕</button></div>
+    <label class="sq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Rechercher un pays ou un indicatif" autocomplete="off"></label>
+    <div class="slist" id="slist"></div></div></div>
   <p class="foot">Église du Christianisme Céleste · Mon ECC<br>Conception : Déo Egno-N'tor</p>
 </div>
 <script src="pays.js"></script>
@@ -110,13 +120,27 @@ li { margin: 6px 0; line-height: 1.45; }
   // liste des pays : Afrique de l'Ouest en premier, Togo par défaut
   var TOP = ['TG', 'BJ', 'NG', 'GH', 'CI', 'BF', 'ML', 'NE', 'SN', 'CM', 'GA', 'CG', 'CD', 'FR'];
   var P = (window.PAYS || [['TG', 'Togo', '228']]);
-  var sel = $('#pays');
-  function opt(p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1] + ' (+' + p[2] + ')'; return o; }
-  TOP.forEach(function (cc) { var p = P.filter(function (x) { return x[0] === cc; })[0]; if (p) sel.appendChild(opt(p)); });
-  var sep = document.createElement('option'); sep.disabled = true; sep.textContent = '──────────'; sel.appendChild(sep);
-  P.forEach(function (p) { if (TOP.indexOf(p[0]) < 0) sel.appendChild(opt(p)); });
-  sel.value = 'TG';
-
+  var cc = 'TG';
+  function flag(c) { return String.fromCodePoint.apply(null, c.toUpperCase().split('').map(function (ch) { return 127397 + ch.charCodeAt(0); })); }
+  function paysOf(c) { return P.filter(function (x) { return x[0] === c; })[0]; }
+  function fold(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function setCC(c) { var p = paysOf(c) || ['TG', 'Togo', '228']; cc = p[0]; $('#ccFl').textContent = flag(p[0]); $('#ccNm').textContent = p[1]; $('#ccDc').textContent = '+' + p[2]; $('#ind').textContent = '+' + p[2]; }
+  function draw(q) {
+    var f = fold(q).replace(/^\+/, '');
+    var list = P.filter(function (c) { return !f || fold(c[1]).indexOf(f) >= 0 || c[2].indexOf(f) === 0 || c[0].toLowerCase() === f; });
+    if (f) list.sort(function (x, y) { return (fold(x[1]).indexOf(f) === 0 ? 0 : 1) - (fold(y[1]).indexOf(f) === 0 ? 0 : 1); });
+    else list = TOP.map(paysOf).filter(Boolean).concat([null], list);
+    $('#slist').innerHTML = list.map(function (c) {
+      if (!c) return '<div class="sep">Tous les pays</div>';
+      return '<button type="button" data-c="' + c[0] + '"' + (c[0] === cc ? ' class="on"' : '') + '><span class="fl">' + flag(c[0]) + '</span><span class="nm">' + c[1] + '</span><span class="dc">+' + c[2] + '</span></button>';
+    }).join('') || '<div class="sep">Aucun pays trouvé</div>';
+  }
+  $('#slist').addEventListener('click', function (e) { var b = e.target.closest('button[data-c]'); if (!b) return; setCC(b.getAttribute('data-c')); $('#sheet').hidden = true; $('#tel').focus(); });
+  $('#ccBtn').addEventListener('click', function () { $('#q').value = ''; draw(''); $('#sheet').hidden = false; setTimeout(function () { $('#q').focus(); }, 50); });
+  $('#q').addEventListener('input', function () { draw(this.value); });
+  $('#sClose').addEventListener('click', function () { $('#sheet').hidden = true; });
+  $('#sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  setCC('TG');
   // lien vers la dernière version publiée
   fetch('contenu.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     var u = j && j.miseAJour;
@@ -138,27 +162,22 @@ li { margin: 6px 0; line-height: 1.45; }
 
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var nom = $('#nom').value.trim().replace(/\s+/g, ' ');
     var tel = $('#tel').value.replace(/[^\d]/g, '').replace(/^0+/, '');
-    var par = $('#paroisse').value.trim();
-    var ville = $('#ville').value.trim();
-    var p = P.filter(function (x) { return x[0] === sel.value; })[0] || ['TG', 'Togo', '228'];
+    var p = paysOf(cc) || ['TG', 'Togo', '228'];
     var err = '';
-    if (nom.length < 3) err = 'Écris ton nom et ton prénom.';
-    else if (tel.length < 6 || tel.length > 14) err = 'Vérifie ton numéro de téléphone.';
-    else if (par.length < 2) err = 'Écris le nom de ta paroisse.';
+    if (tel.length < 6 || tel.length > 14) err = 'Vérifie ton numéro WhatsApp.';
     if (err) { $('#err').textContent = err; $('#err').hidden = false; return; }
     $('#err').hidden = true;
     var btn = $('#go'); btn.disabled = true; btn.textContent = 'Un instant…';
     var payload = {
       action: 'register', phone: '+' + p[2] + tel, code: '',
-      profile: { nom: nom, cc: p[0], indicatif: p[2], tel: tel, paroisse: par, ville: ville, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
+      profile: { cc: p[0], indicatif: p[2], tel: tel, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
       device: 'Page de téléchargement · ' + (ios ? 'iPhone' : (/Android/.test(ua) ? 'Android' : 'ordinateur')),
       version: 'téléchargement'
     };
-    try { localStorage.setItem('monecc.dl', JSON.stringify({ nom: nom, at: Date.now() })); } catch (e2) {}
+    try { localStorage.setItem('monecc.dl', JSON.stringify({ tel: tel, at: Date.now() })); } catch (e2) {}
     var done = false;
-    function finish() { if (done) return; done = true; showDownload('Merci ' + nom.split(' ')[0] + ' ! Ton téléchargement est prêt.'); }
+    function finish() { if (done) return; done = true; showDownload('Merci ! Ton téléchargement est prêt.'); }
     // le téléchargement n'attend jamais plus de 8 secondes, même sans réseau
     setTimeout(finish, 8000);
     if (!SYNC_URL) { finish(); return; }
