@@ -7,13 +7,12 @@
 <title>Mettre à jour Mon ECC</title>
 <link rel="icon" href="logo.png">
 <style>
-@font-face { font-family: 'Andika'; font-weight: 400; src: url(fonts/andika-400Regular.woff2) format('woff2'); }
-@font-face { font-family: 'Andika'; font-weight: 700; src: url(fonts/andika-700Bold.woff2) format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(site/fonts/InterTight-VF.woff2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font-family: 'Andika', Arial, sans-serif; color: #1E1460; background: linear-gradient(180deg, #4B2FD6 0%, #6D3FE0 38%, #F6F5FB 38%); display: flex; justify-content: center; padding: 28px 18px 40px; }
+body { margin: 0; min-height: 100vh; font-family: 'Inter Tight', Arial, sans-serif; font-weight: 500; color: #1E1460; background: radial-gradient(120% 85% at 50% 30%, #5B3BE8 0%, #3A1FA8 42%, #24136B 78%, #1E1158 100%) top / 100% 300px no-repeat, #F6F5FB; display: flex; justify-content: center; padding: 28px 18px 40px; }
 .wrap { width: 100%; max-width: 460px; }
 .head { text-align: center; color: #fff; margin-bottom: 18px; }
-.head img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 10px 26px rgba(20,8,70,.35); }
+.head .hlogo { width: 140px; height: auto; display: block; margin: 0 auto 4px; }
 .head h1 { font-size: 24px; margin: 12px 0 4px; }
 .head p { margin: 0; opacity: .9; font-size: 15px; }
 .card { background: #fff; border-radius: 22px; padding: 22px 20px; box-shadow: 0 12px 30px rgba(30,20,96,.12); }
@@ -31,16 +30,16 @@ small { color: #6B6490; display: block; margin-top: 10px; line-height: 1.45; }
 <body>
 <div class="wrap">
   <div class="head">
-    <img src="icon-192.png" alt="Logo Mon ECC">
-    <h1>Mise à jour de Mon ECC</h1>
+    <img class="hlogo" src="site/img/logo-sombre.png" alt="Mon ECC">
+    <h1>Mise à jour</h1>
     <p>Tes cantiques dans ta poche</p>
   </div>
 
   <div class="card" id="android">
-    <span class="ver" id="verChip">Version 0.0.47</span>
+    <span class="ver" id="verChip">Version 0.0.48</span>
     <h2>Nouvelle version pour Android</h2>
     <p id="notes">Nouvelles fonctions et corrections.</p>
-    <a class="btn" id="dl" href="https://monecc.github.io/Mon-ECC-v0.0.47.apk">Télécharger la mise à jour</a>
+    <a class="btn" id="dl" href="https://monecc.github.io/Mon-ECC-v0.0.48.apk">Télécharger la mise à jour</a>
     <ol>
       <li>Attends la fin du téléchargement, puis ouvre le fichier.</li>
       <li>Touche <b>« Mettre à jour »</b> ou <b>« Installer »</b>.</li>

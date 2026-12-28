@@ -11,13 +11,12 @@
 <meta property="og:image" content="https://monecc.github.io/icon-512.png">
 <link rel="icon" href="logo.png">
 <style>
-@font-face { font-family: 'Andika'; font-weight: 400; src: url(fonts/andika-400Regular.woff2) format('woff2'); }
-@font-face { font-family: 'Andika'; font-weight: 700; src: url(fonts/andika-700Bold.woff2) format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(site/fonts/InterTight-VF.woff2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font-family: 'Andika', Arial, sans-serif; color: #1E1460; background: linear-gradient(180deg, #4B2FD6 0%, #6D3FE0 34%, #F6F5FB 34%); display: flex; justify-content: center; padding: 26px 16px 40px; }
+body { margin: 0; min-height: 100vh; font-family: 'Inter Tight', Arial, sans-serif; font-weight: 500; color: #1E1460; background: radial-gradient(120% 85% at 50% 30%, #5B3BE8 0%, #3A1FA8 42%, #24136B 78%, #1E1158 100%) top / 100% 300px no-repeat, #F6F5FB; display: flex; justify-content: center; padding: 26px 16px 40px; }
 .wrap { width: 100%; max-width: 460px; }
 .head { text-align: center; color: #fff; margin-bottom: 18px; }
-.head img { width: 88px; height: 88px; border-radius: 24px; box-shadow: 0 10px 26px rgba(20,8,70,.35); background: #fff; }
+.head .hlogo { width: 150px; height: auto; display: block; margin: 0 auto 6px; }
 .head h1 { font-size: 26px; margin: 12px 0 2px; }
 .head p { margin: 0; opacity: .92; font-size: 15.5px; }
 .card { background: #fff; border-radius: 22px; padding: 22px 20px; box-shadow: 0 12px 30px rgba(30,20,96,.12); }
@@ -29,6 +28,10 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: #1E1460; bac
 input:focus, select:focus { border-color: #4B2FD6; background: #fff; }
 .tel { display: flex; gap: 8px; }
 .tel .ind { flex: 0 0 auto; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #EDE9FE; color: #4B2FD6; font-weight: 700; }
+.sx { display: flex; gap: 10px; } .sx button { flex: 1; font: inherit; font-size: 16px; font-weight: 700; color: #4B2FD6; background: #F6F5FB; border: 1.5px solid #E4E1F2; border-radius: 12px; padding: 12px; cursor: pointer; }
+.sx button.on { background: #4B2FD6; color: #fff; border-color: #4B2FD6; }
+.code { font-size: 46px; font-weight: 700; letter-spacing: .3em; text-align: center; color: #4B2FD6; background: #EDE9FE; border-radius: 16px; padding: 14px 0 14px .3em; margin: 10px 0 12px; }
+.btn.wa { background: #25D366; color: #fff; }
 .ccb { width: 100%; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 16px; color: #1E1460; background: #F6F5FB; border: 1.5px solid #E4E1F2; border-radius: 12px; padding: 11px 12px; cursor: pointer; text-align: left; }
 .ccb .fl, .slist .fl { font-size: 22px; line-height: 1; }
 .ccb .nm { flex: 1; font-weight: 700; } .ccb .dc, .slist .dc { color: #6B6490; }
@@ -59,29 +62,40 @@ li { margin: 6px 0; line-height: 1.45; }
 <body>
 <div class="wrap">
   <div class="head">
-    <img src="icon-192.png" alt="Logo Mon ECC">
-    <h1>Mon ECC</h1>
+    <img class="hlogo" src="site/img/logo-sombre.png" alt="Mon ECC">
     <p>Tes cantiques dans ta poche</p>
   </div>
 
   <form class="card" id="form" novalidate>
     <h2>Télécharger l'application</h2>
-    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Choisis ton pays et écris ton numéro WhatsApp, puis le téléchargement s'ouvre.</p>
+    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Remplis ces 3 informations, confirme ton numéro, puis le téléchargement s'ouvre.</p>
+    <label for="nom">Nom et prénoms</label>
+    <input id="nom" autocomplete="name" placeholder="Ex. : Kossi AMÉGAN" required>
     <label for="ccBtn">Pays</label>
     <button type="button" class="ccb" id="ccBtn"><span class="fl" id="ccFl"></span><span class="nm" id="ccNm"></span><span class="dc" id="ccDc"></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
     <label for="tel">Numéro WhatsApp</label>
     <div class="tel"><span class="ind" id="ind">+228</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="90 00 00 00" required></div>
-    <p class="consent">Ton numéro sert uniquement à t'informer des mises à jour de Mon ECC et des activités de l'Église. Il n'est jamais vendu ni partagé.</p>
+    <label>Sexe</label>
+    <div class="sx" id="sx"><button type="button" data-v="Homme">Homme</button><button type="button" data-v="Femme">Femme</button></div>
+    <p class="consent">Tes informations servent uniquement à t'informer des mises à jour de Mon ECC et des activités de l'Église. Elles ne sont jamais vendues ni partagées.</p>
     <div class="err" id="err" hidden></div>
     <button class="btn" id="go" type="submit">Continuer vers le téléchargement</button>
   </form>
 
+  <div class="card" id="cf" hidden>
+    <div class="ok" id="cfMsg">Merci ! Encore une étape.</div>
+    <h2>Ton code Mon ECC</h2>
+    <div class="code" id="code">0000</div>
+    <p class="intro" id="cfTxt">Garde bien ce code : il te servira à ouvrir l'application, sans retaper ton nom ni ton numéro.</p>
+    <a class="btn wa" id="waGo" href="#" target="_blank" rel="noopener">Confirmer mon numéro sur WhatsApp</a>
+    <p class="consent">Le bouton ouvre WhatsApp avec ton code déjà écrit : envoie-le à Mon ECC, puis reviens ici pour télécharger.</p>
+  </div>
   <div class="card" id="dl" hidden>
     <div class="ok" id="okMsg">Merci ! Ton téléchargement est prêt.</div>
     <div id="android">
       <span class="ver" id="verChip">Android</span>
       <h2 style="margin-top:10px">Mon ECC pour Android</h2>
-      <a class="btn" id="apk" href="Mon-ECC-v0.0.47.apk">Télécharger Mon ECC</a>
+      <a class="btn" id="apk" href="Mon-ECC-v0.0.48.apk">Télécharger Mon ECC</a>
       <ol>
         <li>Attends la fin du téléchargement, puis ouvre le fichier.</li>
         <li>Touche <b>« Installer »</b>.</li>
@@ -141,6 +155,24 @@ li { margin: 6px 0; line-height: 1.45; }
   $('#sClose').addEventListener('click', function () { $('#sheet').hidden = true; });
   $('#sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   setCC('TG');
+  var sexe = '';
+  Array.prototype.forEach.call(document.querySelectorAll('#sx button'), function (b) {
+    b.addEventListener('click', function () { sexe = b.getAttribute('data-v'); Array.prototype.forEach.call(document.querySelectorAll('#sx button'), function (x) { x.classList.toggle('on', x === b); }); });
+  });
+  var WA_MONECC = '22899847382';
+  function showCode(d, msg) {
+    $('#form').hidden = true; $('#dl').hidden = true; $('#cf').hidden = false;
+    $('#code').textContent = d.code;
+    if (msg) $('#cfMsg').textContent = msg;
+    if (d.exists) { $('#cfTxt').textContent = 'Ce numéro est déjà inscrit sur Mon ECC : dans l’application, utilise ton code secret habituel, ou touche « Je n’ai pas de code ».'; }
+    $('#waGo').href = 'https://wa.me/' + WA_MONECC + '?text=' + encodeURIComponent('ALLÉLUIA ! Je suis ' + d.nom + '. Mon code Mon ECC est ' + d.code + '.');
+    window.scrollTo(0, 0);
+  }
+  $('#waGo').addEventListener('click', function () {
+    var c = $('#code').textContent;
+    try { var d = JSON.parse(localStorage.getItem('monecc.dl') || '{}'); d.ok = 1; localStorage.setItem('monecc.dl', JSON.stringify(d)); } catch (e) {}
+    setTimeout(function () { showDownload('Merci ! Ton téléchargement est prêt. Garde ton code Mon ECC : ' + c + ' (il te sera demandé dans l’application).'); }, 600);
+  });
   // lien vers la dernière version publiée
   fetch('contenu.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     var u = j && j.miseAJour;
@@ -149,7 +181,7 @@ li { margin: 6px 0; line-height: 1.45; }
   }).catch(function () {});
 
   function showDownload(msg) {
-    $('#form').hidden = true; $('#dl').hidden = false;
+    $('#form').hidden = true; $('#cf').hidden = true; $('#dl').hidden = false;
     if (msg) $('#okMsg').textContent = msg;
     $('#android').hidden = showIos; $('#ios').hidden = !showIos;
     $('#other').textContent = showIos ? 'J’ai un téléphone Android' : 'J’ai un iPhone';
@@ -158,31 +190,45 @@ li { margin: 6px 0; line-height: 1.45; }
   $('#other').addEventListener('click', function (e) { e.preventDefault(); showIos = !showIos; showDownload(); });
 
   // déjà rempli sur ce téléphone : accès direct au téléchargement
-  try { if (localStorage.getItem('monecc.dl')) showDownload('Bon retour ! Ton téléchargement est prêt.'); } catch (e) {}
+  try {
+    var old = JSON.parse(localStorage.getItem('monecc.dl') || 'null');
+    if (old && old.code && old.ok) showDownload('Bon retour ! Ton code Mon ECC : ' + old.code);
+    else if (old && old.code) showCode(old, 'Bon retour ! Confirme ton numéro pour télécharger.');
+    else if (old) showDownload('Bon retour ! Ton téléchargement est prêt.');
+  } catch (e) {}
 
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
+    var nom = $('#nom').value.trim().replace(/\s+/g, ' ');
     var tel = $('#tel').value.replace(/[^\d]/g, '').replace(/^0+/, '');
     var p = paysOf(cc) || ['TG', 'Togo', '228'];
     var err = '';
-    if (tel.length < 6 || tel.length > 14) err = 'Vérifie ton numéro WhatsApp.';
+    if (nom.length < 3) err = 'Écris ton nom et tes prénoms.';
+    else if (tel.length < 6 || tel.length > 14) err = 'Vérifie ton numéro WhatsApp.';
+    else if (!sexe) err = 'Choisis Homme ou Femme.';
     if (err) { $('#err').textContent = err; $('#err').hidden = false; return; }
     $('#err').hidden = true;
     var btn = $('#go'); btn.disabled = true; btn.textContent = 'Un instant…';
+    var code = String(1000 + Math.floor(Math.random() * 9000));
     var payload = {
-      action: 'register', phone: '+' + p[2] + tel, code: '',
-      profile: { cc: p[0], indicatif: p[2], tel: tel, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
+      action: 'register', phone: '+' + p[2] + tel, code: code,
+      profile: { nom: nom, sexe: sexe, cc: p[0], indicatif: p[2], tel: tel, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
       device: 'Page de téléchargement · ' + (ios ? 'iPhone' : (/Android/.test(ua) ? 'Android' : 'ordinateur')),
       version: 'téléchargement'
     };
-    try { localStorage.setItem('monecc.dl', JSON.stringify({ tel: tel, at: Date.now() })); } catch (e2) {}
+    var d = { nom: nom, tel: tel, cc: p[0], code: code, at: Date.now() };
+    try { localStorage.setItem('monecc.dl', JSON.stringify(d)); } catch (e2) {}
     var done = false;
-    function finish() { if (done) return; done = true; showDownload('Merci ! Ton téléchargement est prêt.'); }
+    function finish(r) {
+      if (done) return; done = true;
+      if (r && r.status === 'exists') { d.exists = 1; try { localStorage.setItem('monecc.dl', JSON.stringify(d)); } catch (e3) {} }
+      showCode(d, 'Merci ' + nom.split(' ')[0] + ' ! Encore une étape.');
+    }
     // le téléchargement n'attend jamais plus de 8 secondes, même sans réseau
-    setTimeout(finish, 8000);
+    setTimeout(function () { finish(null); }, 8000);
     if (!SYNC_URL) { finish(); return; }
     fetch(SYNC_URL, { method: 'POST', body: JSON.stringify(payload), redirect: 'follow' })
-      .then(function (r) { return r.json(); }).then(finish, finish);
+      .then(function (r) { return r.json(); }).then(finish, function () { finish(null); });
   });
 })();
 </script>
