@@ -194,7 +194,7 @@ li { margin: 6px 0; line-height: 1.45; }
     var old = JSON.parse(localStorage.getItem('monecc.dl') || 'null');
     if (old && old.code && old.ok) showDownload('Bon retour ! Ton code Mon ECC : ' + old.code);
     else if (old && old.code) showCode(old, 'Bon retour ! Confirme ton numéro pour télécharger.');
-    else if (old) showDownload('Bon retour ! Ton téléchargement est prêt.');
+    // ancienne visite sans code : on redemande le formulaire pour donner un code
   } catch (e) {}
 
   $('#form').addEventListener('submit', function (e) {
