@@ -68,7 +68,7 @@ li { margin: 6px 0; line-height: 1.45; }
 
   <form class="card" id="form" novalidate>
     <h2>Télécharger l'application</h2>
-    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Remplis ces informations, confirme ton numéro, puis le téléchargement s'ouvre.</p>
+    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Remplis ces informations, puis le téléchargement s'ouvre.</p>
     <label for="nom">Nom et prénoms</label>
     <input id="nom" autocomplete="name" placeholder="Ex. : Kossi AMÉGAN" required>
     <label for="ccBtn">Pays</label>
@@ -86,14 +86,6 @@ li { margin: 6px 0; line-height: 1.45; }
     <button class="btn" id="go" type="submit">Continuer vers le téléchargement</button>
   </form>
 
-  <div class="card" id="cf" hidden>
-    <div class="ok" id="cfMsg">Merci ! Encore une étape.</div>
-    <h2>Ton code Mon ECC</h2>
-    <div class="code" id="code">0000</div>
-    <p class="intro" id="cfTxt">Garde bien ce code : c'est ta preuve d'inscription. Envoie-le sur WhatsApp pour confirmer ton numéro.</p>
-    <a class="btn wa" id="waGo" href="#" target="_blank" rel="noopener">Confirmer mon numéro sur WhatsApp</a>
-    <p class="consent">Le bouton ouvre WhatsApp avec ton code déjà écrit : envoie-le à Mon ECC. Tu peux aussi télécharger tout de suite, juste en dessous.</p>
-  </div>
   <div class="card" id="dl" hidden>
     <div class="ok" id="okMsg">Merci ! Ton téléchargement est prêt.</div>
     <div id="android">
@@ -165,20 +157,6 @@ li { margin: 6px 0; line-height: 1.45; }
     b.addEventListener('click', function () { sexe = b.getAttribute('data-v'); Array.prototype.forEach.call(document.querySelectorAll('#sx button'), function (x) { x.classList.toggle('on', x === b); }); });
   });
   var WA_MONECC = '22899847382';
-  function showCode(d, msg) {
-    // v0.0.52 : le téléchargement est accessible tout de suite, la confirmation WhatsApp reste conseillée
-    $('#form').hidden = true; $('#cf').hidden = false; fillDl('Ton téléchargement est prêt 👇');
-    $('#code').textContent = d.code;
-    if (msg) $('#cfMsg').textContent = msg;
-    if (d.exists) { $('#cfTxt').textContent = 'Ce numéro est déjà inscrit sur Mon ECC : tu peux télécharger l’application directement.'; }
-    $('#waGo').href = 'https://wa.me/' + WA_MONECC + '?text=' + encodeURIComponent('ALLÉLUIA ! Je suis ' + d.nom + '. Mon code Mon ECC est ' + d.code + '.');
-    window.scrollTo(0, 0);
-  }
-  $('#waGo').addEventListener('click', function () {
-    var c = $('#code').textContent;
-    try { var d = JSON.parse(localStorage.getItem('monecc.dl') || '{}'); d.ok = 1; localStorage.setItem('monecc.dl', JSON.stringify(d)); } catch (e) {}
-
-  });
   // lien vers la dernière version publiée
   fetch('contenu.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     var u = j && j.miseAJour;
@@ -193,19 +171,18 @@ li { margin: 6px 0; line-height: 1.45; }
     $('#other').textContent = showIos ? 'J’ai un téléphone Android' : 'J’ai un iPhone';
   }
   function showDownload(msg) {
-    $('#form').hidden = true; $('#cf').hidden = true; $('#dl').hidden = false;
+    $('#form').hidden = true; $('#dl').hidden = false;
     if (msg) $('#okMsg').textContent = msg;
     $('#android').hidden = showIos; $('#ios').hidden = !showIos;
     $('#other').textContent = showIos ? 'J’ai un téléphone Android' : 'J’ai un iPhone';
     window.scrollTo(0, 0);
   }
-  $('#other').addEventListener('click', function (e) { e.preventDefault(); showIos = !showIos; if ($('#cf').hidden) showDownload(); else fillDl(); });
+  $('#other').addEventListener('click', function (e) { e.preventDefault(); showIos = !showIos; showDownload(); });
 
   // déjà rempli sur ce téléphone : accès direct au téléchargement
   try {
     var old = JSON.parse(localStorage.getItem('monecc.dl') || 'null');
-    if (old && old.code && old.ok) showDownload('Bon retour ! Ton code Mon ECC : ' + old.code);
-    else if (old && old.code) showCode(old, 'Bon retour ! Confirme ton numéro pour télécharger.');
+    if (old && old.nom) showDownload('Bon retour, ' + String(old.nom).split(' ')[0] + ' ! Ton téléchargement est prêt.');
     // ancienne visite sans code : on redemande le formulaire pour donner un code
   } catch (e) {}
 
@@ -233,20 +210,18 @@ li { margin: 6px 0; line-height: 1.45; }
     if (err) { $('#err').textContent = err; $('#err').hidden = false; return; }
     $('#err').hidden = true;
     var btn = $('#go'); btn.disabled = true; btn.textContent = 'Un instant…';
-    var code = String(1000 + Math.floor(Math.random() * 9000));
     var payload = {
-      action: 'register', phone: '+' + p[2] + tel, code: code,
+      action: 'register', phone: '+' + p[2] + tel,
       profile: { nom: nom, sexe: sexe, cc: p[0], indicatif: p[2], tel: tel, paroisse: par, ville: vil, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
       device: 'Page de téléchargement · ' + (ios ? 'iPhone' : (/Android/.test(ua) ? 'Android' : 'ordinateur')),
       version: 'téléchargement'
     };
-    var d = { nom: nom, tel: tel, cc: p[0], code: code, at: Date.now() };
+    var d = { nom: nom, tel: tel, cc: p[0], at: Date.now() };
     try { localStorage.setItem('monecc.dl', JSON.stringify(d)); } catch (e2) {}
     var done = false;
     function finish(r) {
       if (done) return; done = true;
-      if (r && r.status === 'exists') { d.exists = 1; try { localStorage.setItem('monecc.dl', JSON.stringify(d)); } catch (e3) {} }
-      showCode(d, 'Merci ' + nom.split(' ')[0] + ' ! Encore une étape.');
+      showDownload('Merci ' + nom.split(' ')[0] + ' ! Ton téléchargement est prêt.');
     }
     // le téléchargement n'attend jamais plus de 8 secondes, même sans réseau
     setTimeout(function () { finish(null); }, 8000);
