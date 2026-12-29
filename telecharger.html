@@ -68,7 +68,7 @@ li { margin: 6px 0; line-height: 1.45; }
 
   <form class="card" id="form" novalidate>
     <h2>Télécharger l'application</h2>
-    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Remplis ces 3 informations, confirme ton numéro, puis le téléchargement s'ouvre.</p>
+    <p class="intro">Cantiques, Bible, textes bibliques de l'année, programme et paroisses de l'Église du Christianisme Céleste. Remplis ces informations, confirme ton numéro, puis le téléchargement s'ouvre.</p>
     <label for="nom">Nom et prénoms</label>
     <input id="nom" autocomplete="name" placeholder="Ex. : Kossi AMÉGAN" required>
     <label for="ccBtn">Pays</label>
@@ -77,6 +77,10 @@ li { margin: 6px 0; line-height: 1.45; }
     <div class="tel"><span class="ind" id="ind">+228</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="90 00 00 00" required></div>
     <label>Sexe</label>
     <div class="sx" id="sx"><button type="button" data-v="Homme">Homme</button><button type="button" data-v="Femme">Femme</button></div>
+    <label for="par">Paroisse</label>
+    <input id="par" list="parlist" autocomplete="off" placeholder="Ex. : Paroisse Saint Raphaël" required><datalist id="parlist"></datalist>
+    <label for="vil">Ville</label>
+    <input id="vil" autocomplete="address-level2" placeholder="Ex. : Lomé" required>
     <p class="consent">Tes informations servent uniquement à t'informer des mises à jour de Mon ECC et des activités de l'Église. Elles ne sont jamais vendues ni partagées.</p>
     <div class="err" id="err" hidden></div>
     <button class="btn" id="go" type="submit">Continuer vers le téléchargement</button>
@@ -86,7 +90,7 @@ li { margin: 6px 0; line-height: 1.45; }
     <div class="ok" id="cfMsg">Merci ! Encore une étape.</div>
     <h2>Ton code Mon ECC</h2>
     <div class="code" id="code">0000</div>
-    <p class="intro" id="cfTxt">Garde bien ce code : il te servira à ouvrir l'application, sans retaper ton nom ni ton numéro.</p>
+    <p class="intro" id="cfTxt">Garde bien ce code : c'est ta preuve d'inscription. Envoie-le sur WhatsApp pour confirmer ton numéro.</p>
     <a class="btn wa" id="waGo" href="#" target="_blank" rel="noopener">Confirmer mon numéro sur WhatsApp</a>
     <p class="consent">Le bouton ouvre WhatsApp avec ton code déjà écrit : envoie-le à Mon ECC, puis reviens ici pour télécharger.</p>
   </div>
@@ -95,7 +99,7 @@ li { margin: 6px 0; line-height: 1.45; }
     <div id="android">
       <span class="ver" id="verChip">Android</span>
       <h2 style="margin-top:10px">Mon ECC pour Android</h2>
-      <a class="btn" id="apk" href="Mon-ECC-v0.0.50.apk">Télécharger Mon ECC</a>
+      <a class="btn" id="apk" href="Mon-ECC-v0.0.51.apk">Télécharger Mon ECC</a>
       <ol>
         <li>Attends la fin du téléchargement, puis ouvre le fichier.</li>
         <li>Touche <b>« Installer »</b>.</li>
@@ -122,6 +126,7 @@ li { margin: 6px 0; line-height: 1.45; }
   <p class="foot">Église du Christianisme Céleste · Mon ECC<br>Conception : Équipe Mon ECC</p>
 </div>
 <script src="pays.js"></script>
+<script src="paroisses.js"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -164,7 +169,7 @@ li { margin: 6px 0; line-height: 1.45; }
     $('#form').hidden = true; $('#dl').hidden = true; $('#cf').hidden = false;
     $('#code').textContent = d.code;
     if (msg) $('#cfMsg').textContent = msg;
-    if (d.exists) { $('#cfTxt').textContent = 'Ce numéro est déjà inscrit sur Mon ECC : dans l’application, utilise ton code secret habituel, ou touche « Je n’ai pas de code ».'; }
+    if (d.exists) { $('#cfTxt').textContent = 'Ce numéro est déjà inscrit sur Mon ECC : tu peux télécharger l’application directement.'; }
     $('#waGo').href = 'https://wa.me/' + WA_MONECC + '?text=' + encodeURIComponent('ALLÉLUIA ! Je suis ' + d.nom + '. Mon code Mon ECC est ' + d.code + '.');
     window.scrollTo(0, 0);
   }
@@ -197,22 +202,34 @@ li { margin: 6px 0; line-height: 1.45; }
     // ancienne visite sans code : on redemande le formulaire pour donner un code
   } catch (e) {}
 
+  // le 0 de tête fait partie du numéro au Bénin (01…) et en Côte d'Ivoire : on ne l'enlève pas
+  function normTel(v, ind) {
+    var t = String(v || '').replace(/[^\d]/g, '');
+    if (t.indexOf(ind) === 0 && t.length > ind.length + 7) t = t.slice(ind.length);
+    if (ind === '229') { if (/^\d{8}$/.test(t)) t = '01' + t; else if (/^1\d{8}$/.test(t)) t = '0' + t; return t; }
+    if (ind === '225') return t;
+    return t.replace(/^0+/, '');
+  }
+  try { var PL = (window.PAROISSES && window.PAROISSES.liste) || []; $('#parlist').innerHTML = PL.map(function (x) { return '<option value="' + String(x.nom).replace(/"/g, '&quot;') + '">'; }).join(''); } catch (e) {}
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
     var nom = $('#nom').value.trim().replace(/\s+/g, ' ');
-    var tel = $('#tel').value.replace(/[^\d]/g, '').replace(/^0+/, '');
     var p = paysOf(cc) || ['TG', 'Togo', '228'];
+    var tel = normTel($('#tel').value, p[2]);
+    var par = $('#par').value.trim().replace(/\s+/g, ' '), vil = $('#vil').value.trim().replace(/\s+/g, ' ');
     var err = '';
     if (nom.length < 3) err = 'Écris ton nom et tes prénoms.';
     else if (tel.length < 6 || tel.length > 14) err = 'Vérifie ton numéro WhatsApp.';
     else if (!sexe) err = 'Choisis Homme ou Femme.';
+    else if (par.length < 2) err = 'Écris le nom de ta paroisse.';
+    else if (vil.length < 2) err = 'Écris ta ville.';
     if (err) { $('#err').textContent = err; $('#err').hidden = false; return; }
     $('#err').hidden = true;
     var btn = $('#go'); btn.disabled = true; btn.textContent = 'Un instant…';
     var code = String(1000 + Math.floor(Math.random() * 9000));
     var payload = {
       action: 'register', phone: '+' + p[2] + tel, code: code,
-      profile: { nom: nom, sexe: sexe, cc: p[0], indicatif: p[2], tel: tel, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
+      profile: { nom: nom, sexe: sexe, cc: p[0], indicatif: p[2], tel: tel, paroisse: par, ville: vil, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
       device: 'Page de téléchargement · ' + (ios ? 'iPhone' : (/Android/.test(ua) ? 'Android' : 'ordinateur')),
       version: 'téléchargement'
     };
