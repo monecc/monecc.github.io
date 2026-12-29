@@ -93,7 +93,7 @@ li { margin: 6px 0; line-height: 1.45; }
     <div id="android">
       <span class="ver" id="verChip">Android</span>
       <h2 style="margin-top:10px">Mon ECC pour Android</h2>
-      <a class="btn" id="apk" href="Mon-ECC-v0.0.55.apk">Télécharger Mon ECC</a>
+      <a class="btn" id="apk" href="Mon-ECC-v0.0.56.apk">Télécharger Mon ECC</a>
       <ol>
         <li>Attends la fin du téléchargement, puis ouvre le fichier.</li>
         <li>Touche <b>« Installer »</b>.</li>
@@ -154,6 +154,18 @@ li { margin: 6px 0; line-height: 1.45; }
   $('#sClose').addEventListener('click', function () { $('#sheet').hidden = true; });
   $('#sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   setCC('TG');
+  // pays reconnu à partir du numéro (ex. numéro du Bénin tapé avec le drapeau du Togo)
+  var ccManual = false;
+  $('#slist').addEventListener('click', function () { ccManual = true; });
+  function guessCc(v, c) {
+    var raw = String(v || '').trim(), t = raw.replace(/[^\d]/g, '');
+    if (/^(\+|00)/.test(raw)) { if (raw.indexOf('00') === 0) t = t.slice(2); var best = null; P.forEach(function (x) { var ind = String(x[2]); if (ind && t.indexOf(ind) === 0 && (!best || ind.length > String(best[2]).length)) best = x; }); return best ? best[0] : c; }
+    if (c === 'TG') { if (/^01\d{8}$/.test(t) || /^[4-6]\d{7}$/.test(t)) return 'BJ'; if (/^0[789]\d{9}$/.test(t)) return 'NG'; if (/^0[2-5]\d{8}$/.test(t)) return 'GH'; }
+    if (c === 'BJ' && /^[79]\d{7}$/.test(t)) return 'TG';
+    return c;
+  }
+  function autoCc() { var raw = $('#tel').value; if (ccManual && !/^(\+|00)/.test(raw.trim())) return; var g = guessCc(raw, cc); if (g && g !== cc && paysOf(g)) setCC(g); }
+  $('#tel').addEventListener('blur', autoCc);
   var sexe = '';
   Array.prototype.forEach.call(document.querySelectorAll('#sx button'), function (b) {
     b.addEventListener('click', function () { sexe = b.getAttribute('data-v'); Array.prototype.forEach.call(document.querySelectorAll('#sx button'), function (x) { x.classList.toggle('on', x === b); }); });
@@ -208,6 +220,7 @@ li { margin: 6px 0; line-height: 1.45; }
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
     var nom = $('#nom').value.trim().replace(/\s+/g, ' ');
+    autoCc();
     var p = paysOf(cc) || ['TG', 'Togo', '228'];
     var tel = normTel($('#tel').value, p[2]);
     var par = $('#par').value.trim().replace(/\s+/g, ' '), qua = $('#qua').value.trim().replace(/\s+/g, ' '), vil = $('#vil').value.trim().replace(/\s+/g, ' ');
