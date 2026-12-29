@@ -79,6 +79,8 @@ li { margin: 6px 0; line-height: 1.45; }
     <div class="sx" id="sx"><button type="button" data-v="Homme">Homme</button><button type="button" data-v="Femme">Femme</button></div>
     <label for="par">Paroisse</label>
     <input id="par" list="parlist" autocomplete="off" placeholder="Ex. : Paroisse Saint Raphaël" required><datalist id="parlist"></datalist>
+    <label for="qua">Quartier de la paroisse</label>
+    <input id="qua" autocomplete="off" placeholder="Ex. : Bè Kpota" required>
     <label for="vil">Ville</label>
     <input id="vil" autocomplete="address-level2" placeholder="Ex. : Lomé" required>
     <p class="consent">Tes informations servent uniquement à t'informer des mises à jour de Mon ECC et des activités de l'Église. Elles ne sont jamais vendues ni partagées.</p>
@@ -91,7 +93,7 @@ li { margin: 6px 0; line-height: 1.45; }
     <div id="android">
       <span class="ver" id="verChip">Android</span>
       <h2 style="margin-top:10px">Mon ECC pour Android</h2>
-      <a class="btn" id="apk" href="Mon-ECC-v0.0.53.apk">Télécharger Mon ECC</a>
+      <a class="btn" id="apk" href="Mon-ECC-v0.0.54.apk">Télécharger Mon ECC</a>
       <ol>
         <li>Attends la fin du téléchargement, puis ouvre le fichier.</li>
         <li>Touche <b>« Installer »</b>.</li>
@@ -195,24 +197,33 @@ li { margin: 6px 0; line-height: 1.45; }
     return t.replace(/^0+/, '');
   }
   try { var PL = (window.PAROISSES && window.PAROISSES.liste) || []; $('#parlist').innerHTML = PL.map(function (x) { return '<option value="' + String(x.nom).replace(/"/g, '&quot;') + '">'; }).join(''); } catch (e) {}
+  $('#par').addEventListener('change', function () {
+    try {
+      var f = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+      var v = f(this.value), m = (PL || []).filter(function (x) { return f(x.nom) === v; })[0];
+      if (m && m.lieu && !$('#qua').value.trim()) $('#qua').value = String(m.lieu).split(',').pop().trim();
+      if (m && m.ville && !$('#vil').value.trim()) $('#vil').value = m.ville;
+    } catch (e) {}
+  });
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
     var nom = $('#nom').value.trim().replace(/\s+/g, ' ');
     var p = paysOf(cc) || ['TG', 'Togo', '228'];
     var tel = normTel($('#tel').value, p[2]);
-    var par = $('#par').value.trim().replace(/\s+/g, ' '), vil = $('#vil').value.trim().replace(/\s+/g, ' ');
+    var par = $('#par').value.trim().replace(/\s+/g, ' '), qua = $('#qua').value.trim().replace(/\s+/g, ' '), vil = $('#vil').value.trim().replace(/\s+/g, ' ');
     var err = '';
     if (nom.length < 3) err = 'Écris ton nom et tes prénoms.';
     else if (tel.length < 6 || tel.length > 14) err = 'Vérifie ton numéro WhatsApp.';
     else if (!sexe) err = 'Choisis Homme ou Femme.';
     else if (par.length < 2) err = 'Écris le nom de ta paroisse.';
+    else if (qua.length < 2) err = 'Écris le quartier de ta paroisse.';
     else if (vil.length < 2) err = 'Écris ta ville.';
     if (err) { $('#err').textContent = err; $('#err').hidden = false; return; }
     $('#err').hidden = true;
     var btn = $('#go'); btn.disabled = true; btn.textContent = 'Un instant…';
     var payload = {
       action: 'register', phone: '+' + p[2] + tel,
-      profile: { nom: nom, sexe: sexe, cc: p[0], indicatif: p[2], tel: tel, paroisse: par, ville: vil, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
+      profile: { nom: nom, sexe: sexe, cc: p[0], indicatif: p[2], tel: tel, paroisse: par, quartier: qua, ville: vil, pays: p[0], paysNom: p[1], inscrit: new Date().toISOString() },
       device: 'Page de téléchargement · ' + (ios ? 'iPhone' : (/Android/.test(ua) ? 'Android' : 'ordinateur')),
       version: 'téléchargement'
     };
